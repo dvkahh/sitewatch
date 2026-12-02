@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SiteWatch | Uptime Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="brand">
+            <div class="logo">SW</div>
+            <div>
+                <h1>SiteWatch</h1>
+                <p>Intelligent uptime monitoring</p>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <span class="live-indicator" id="connection-status">
+                Connecting...
+            </span>
+
+            <button class="primary-btn" id="add-btn">
+                + Add Monitor
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">MONITORING DASHBOARD</p>
+                <h2>Overview</h2>
+                <p>Track website availability and performance.</p>
+            </div>
+
+            <span id="last-updated">Waiting for data...</span>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Monitors</span>
+                <h2 id="total-count">0</h2>
+                <small>Registered websites</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Operational</span>
+                <h2 class="green" id="up-count">0</h2>
+                <small>Responding normally</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Slow Response</span>
+                <h2 class="yellow" id="slow-count">0</h2>
+                <small>Performance degraded</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Down</span>
+                <h2 class="red" id="down-count">0</h2>
+                <small>Requires attention</small>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Response Time</h3>
+                    <p>Historical website performance</p>
+                </div>
+
+                <select id="chart-website"
+                        aria-label="Select website">
+                    <option value="">Select a website</option>
+                </select>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="response-chart"></canvas>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Website Monitors</h3>
+                    <p>Manage your monitored endpoints</p>
+                </div>
+
+                <input id="search-input"
+                       type="search"
+                       placeholder="Search websites..."
+                       aria-label="Search websites">
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Website</th>
+                            <th>Status</th>
+                            <th>Uptime</th>
+                            <th>Response Time</th>
+                            <th>Last Checked</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="website-table"></tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Incident History</h3>
+                    <p>Detected problems and recovery events</p>
+                </div>
+
+                <span id="incident-count" class="counter">
+                    0 active
+                </span>
+            </div>
+
+            <div id="incident-list"></div>
+
+        </section>
+
+        <footer>
+            SiteWatch &middot; AI-powered website monitoring
+        </footer>
+
+    </main>
+
+    <dialog id="add-modal">
+
+        <form id="add-form">
+
+            <div class="panel-heading">
+                <h3>Add Website Monitor</h3>
+                <button type="button"
+                        class="icon-btn"
+                        id="close-modal"
+                        aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+            <label for="website-name">Website Name</label>
+            <input id="website-name"
+                   placeholder="e.g. Google"
+                   maxlength="100">
+
+            <label for="website-url">Website URL</label>
+            <input id="website-url"
+                   placeholder="https://example.com"
+                   maxlength="2048"
+                   required>
+
+            <p class="form-hint">
+                The first health check will run immediately.
+            </p>
+
+            <p id="form-error" class="red" role="alert"></p>
+
+            <button type="submit"
+                    id="submit-btn"
+                    class="primary-btn full-width">
+                Start Monitoring
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <div id="toast-container" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
