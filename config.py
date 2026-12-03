@@ -6,7 +6,6 @@ load_dotenv()
 
 
 class Config:
-
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
     GROQ_MODEL = os.getenv(
@@ -29,11 +28,6 @@ class Config:
     DATABASE_PATH = os.getenv(
         "DATABASE_PATH", "sitewatch.db"
     )
-
     MAX_WEBSITES = int(
-        os.getenv("MAX_WEBSITES", "20")
+    os.getenv("MAX_WEBSITES", "20")
     )
-
-    DEMO_MODE = os.getenv(
-        "DEMO_MODE", "false"
-    ).lower() == "true"
