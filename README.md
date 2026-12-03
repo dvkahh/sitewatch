@@ -73,7 +73,7 @@ Developed and tested using Python 3.13.5 on Windows.
 
 ### 2. Clone the repository
 
-    git clone <repository-url>
+    git clone https://github.com/dvkahh/sitewatch.git
     cd sitewatch
 
 ### 3. Create a virtual environment
@@ -204,6 +204,20 @@ The dashboard refreshes automatically every 10 seconds
 and displays notifications when websites go down or recover.
 
 Notifications currently require the dashboard to be open.
+
+## Screenshots
+
+### Monitoring Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Website Monitors
+
+![Website Monitors](screenshots/monitors.png)
+
+### AI Incident Analysis
+
+![AI Analysis](screenshots/ai-analysis.png)
 
 ## Security and Reliability
 
