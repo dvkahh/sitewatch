@@ -20,6 +20,47 @@ logging.basicConfig(
 
 init_db()
 
+# Restrict write operations in public demo mode
+@app.before_request
+def protect_demo():
+
+    if (
+        Config.DEMO_MODE
+        and request.path.startswith("/api/")
+        and request.method not in ("GET", "HEAD", "OPTIONS")
+    ):
+        return jsonify({
+            "error": (
+                "Public demo mode: modifying monitors "
+                "and manual checks are disabled."
+            )
+        }), 403
+
+# Populate public demo with predefined websites
+def seed_demo_websites():
+
+    if not Config.DEMO_MODE:
+        return
+
+    demo_websites = [
+        ("Google", "https://www.google.com"),
+        ("GitHub", "https://github.com"),
+        ("Example", "https://example.com"),
+        ("Slow Website", "https://httpbin.org/delay/4"),
+        ("HTTP Failure", "https://httpbin.org/status/503"),
+        ("SSL Certificate Test", "https://expired.badssl.com")
+    ]
+
+    with get_db() as conn:
+
+        conn.executemany("""
+            INSERT OR IGNORE INTO websites (name, url)
+            VALUES (?, ?)
+        """, demo_websites)
+
+
+seed_demo_websites()
+
 
 # Dashboard
 @app.route("/")
