@@ -22,6 +22,9 @@ and suggest practical troubleshooting steps.
 - Basic SSRF protection
 - Thread-safe duplicate check prevention
 - Responsive dark-themed dashboard
+- Paginated incident history
+- Active and resolved incident filtering
+- Expandable AI-powered incident explanations
 
 ## Technology Stack
 

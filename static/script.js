@@ -302,7 +302,18 @@ async function updateChart() {
 
 
 // Display incident history
+
+// Incident history state
+let incidentPage = 1;
+let incidentFilter = "all";
+let cachedIncidents = [];
+const incidentsPerPage = 5;
+const expandedIncidents = new Set();
+
+// Display incident history
 function renderIncidents(incidents) {
+
+    cachedIncidents = incidents;
 
     const active = incidents.filter(i => !i.resolved_at);
 
@@ -311,22 +322,78 @@ function renderIncidents(incidents) {
 
     const container = $("incident-list");
 
-    if (!incidents.length) {
-        container.innerHTML = `
-            <div class="empty-state">
-                No incidents detected.
-            </div>
-        `;
-        return;
-    }
+    // Filter incidents
+    let filtered = incidents.filter(incident => {
+        if (incidentFilter === "active") {
+            return !incident.resolved_at;
+        }
 
-    container.innerHTML = incidents.map(incident => {
+        if (incidentFilter === "resolved") {
+            return Boolean(incident.resolved_at);
+        }
+
+        return true;
+    });
+
+    // Active incidents first, then newest first
+    filtered.sort((a, b) => {
+        const difference =
+            Number(Boolean(a.resolved_at)) -
+            Number(Boolean(b.resolved_at));
+
+        if (difference !== 0) return difference;
+
+        return String(b.started_at).localeCompare(
+            String(a.started_at)
+        );
+    });
+
+    // Pagination
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filtered.length / incidentsPerPage)
+    );
+
+    incidentPage = Math.min(incidentPage, totalPages);
+
+    const start = (incidentPage - 1) * incidentsPerPage;
+
+    const visibleIncidents = filtered.slice(
+        start,
+        start + incidentsPerPage
+    );
+
+    const controls = `
+        <div class="incident-controls">
+            <div class="incident-filters">
+                ${["all", "active", "resolved"].map(filter => `
+                    <button
+                        class="action-btn incident-filter
+                        ${incidentFilter === filter ? "selected" : ""}"
+                        data-filter="${filter}">
+                        ${filter.charAt(0).toUpperCase() + filter.slice(1)}
+                    </button>
+                `).join("")}
+            </div>
+
+            <span class="incident-summary">
+                ${filtered.length} incidents
+            </span>
+        </div>
+    `;
+
+    const cards = visibleIncidents.map(incident => {
 
         const resolved = Boolean(incident.resolved_at);
 
         const style = resolved
             ? "resolved"
-            : incident.status.toLowerCase();
+            : incident.status === "DOWN" ? "down" : "slow";
+
+        const key = String(
+            incident.id ??
+            `${incident.website_name}-${incident.started_at}`
+        );
 
         return `
             <article class="incident-card ${style}">
@@ -337,8 +404,7 @@ function renderIncidents(incidents) {
                     </strong>
 
                     <span class="status status-${
-                        resolved ? "up" :
-                        incident.status.toLowerCase()
+                        resolved ? "up" : style
                     }">
                         ${resolved ? "RESOLVED" :
                             escapeHTML(incident.status)}
@@ -359,19 +425,100 @@ function renderIncidents(incidents) {
                     </p>
                 ` : ""}
 
-                <div class="ai-explanation">
-                    <strong>AI INCIDENT ANALYSIS</strong>
+                <details
+                    class="ai-explanation"
+                    data-incident-key="${escapeHTML(key)}"
+                    ${expandedIncidents.has(key) ? "open" : ""}>
+
+                    <summary>AI INCIDENT ANALYSIS</summary>
+
                     <p>${escapeHTML(
                         incident.ai_explanation ||
                         "AI explanation not available yet."
                     )}</p>
-                </div>
+
+                </details>
 
             </article>
         `;
 
     }).join("");
+
+    const pagination = `
+        <div class="incident-pagination">
+
+            <button class="action-btn"
+                data-page="previous"
+                ${incidentPage === 1 ? "disabled" : ""}>
+                ← Previous
+            </button>
+
+            <span>
+                Page ${incidentPage} of ${totalPages}
+            </span>
+
+            <button class="action-btn"
+                data-page="next"
+                ${incidentPage >= totalPages ? "disabled" : ""}>
+                Next →
+            </button>
+
+        </div>
+    `;
+
+    container.innerHTML = controls +
+        (cards || `
+            <div class="empty-state">
+                No ${incidentFilter === "all"
+                    ? "" : incidentFilter} incidents found.
+            </div>
+        `) +
+        pagination;
 }
+
+// Handle incident filter and pagination buttons
+$("incident-list").addEventListener("click", event => {
+
+    const filterButton = event.target.closest("[data-filter]");
+    const pageButton = event.target.closest("[data-page]");
+
+    if (filterButton) {
+        incidentFilter = filterButton.dataset.filter;
+        incidentPage = 1;
+        renderIncidents(cachedIncidents);
+        return;
+    }
+
+    if (pageButton && !pageButton.disabled) {
+
+        if (pageButton.dataset.page === "previous") {
+            incidentPage = Math.max(1, incidentPage - 1);
+        } else {
+            incidentPage++;
+        }
+
+        renderIncidents(cachedIncidents);
+    }
+});
+
+// Preserve expanded AI explanations during refresh
+$("incident-list").addEventListener("toggle", event => {
+
+    const details = event.target;
+
+    if (!details.matches("details[data-incident-key]")) {
+        return;
+    }
+
+    const key = details.dataset.incidentKey;
+
+    if (details.open) {
+        expandedIncidents.add(key);
+    } else {
+        expandedIncidents.delete(key);
+    }
+
+}, true);
 
 
 // Detect status transitions
