@@ -23,7 +23,8 @@ def test_website_up(mock_get):
 
     assert result["status"] == "UP"
     assert result["status_code"] == 200
-
+    mock_get.assert_called_once()
+    assert mock_get.call_args.kwargs["allow_redirects"] is False
 
 @patch("monitor.requests.get")
 def test_website_down(mock_get):

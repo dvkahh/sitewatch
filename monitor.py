@@ -4,7 +4,6 @@ import logging
 import requests
 from datetime import datetime
 from ai_service import analyze_pending_incidents
-from concurrent.futures import ThreadPoolExecutor
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from config import Config
@@ -14,6 +13,7 @@ from threading import Lock
 logger = logging.getLogger(__name__)
 active_checks = set()
 active_checks_lock = Lock()
+
 
 def check_website(url):
     start_time = time.perf_counter()
@@ -35,18 +35,11 @@ def check_website(url):
             stream=True,
             headers={"User-Agent": "SiteWatch/1.0"}
         ) as response:
-            with requests.get(
-                url,
-                timeout=Config.REQUEST_TIMEOUT,
-                allow_redirects=True,
-                stream=True,
-                headers={"User-Agent": "SiteWatch/1.0"}
-            ) as response:
 
-                response_time = round(
-                    (time.perf_counter() - start_time) * 1000,
-                    2
-                )
+            response_time = round(
+                (time.perf_counter() - start_time) * 1000,
+                2
+            )
 
             result["response_time"] = response_time
             result["status_code"] = response.status_code
@@ -66,21 +59,19 @@ def check_website(url):
                     f"HTTP {response.status_code}: "
                     f"{response.reason}"
                 )
+
     except ValueError as error:
         result["error"] = str(error)
-    except requests.exceptions.SSLError as error:
 
+    except requests.exceptions.SSLError as error:
         message = str(error).lower()
 
         if "certificate has expired" in message:
             result["error"] = "SSL certificate expired"
-
         elif "self-signed" in message:
             result["error"] = "Self-signed SSL certificate"
-
         elif "hostname mismatch" in message:
             result["error"] = "SSL certificate hostname mismatch"
-
         else:
             result["error"] = "SSL certificate verification failed"
 
@@ -170,21 +161,6 @@ def save_check(website_id, result):
                     result["error"]
                 )
 
-
-def monitor_website(website):
-
-    result = check_website(website["url"])
-
-    save_check(website["id"], result)
-
-    logger.info(
-        "%s | %s | %s ms",
-        website["url"],
-        result["status"],
-        result["response_time"]
-    )
-
-    return result
 
 
 

@@ -208,6 +208,7 @@ and displays notifications when websites go down or recover.
 
 Notifications currently require the dashboard to be open.
 
+
 ## Screenshots
 
 ### Monitoring Dashboard
@@ -216,11 +217,12 @@ Notifications currently require the dashboard to be open.
 
 ### Website Monitors
 
-![Website Monitors](screenshots/monitors.png)
+![Website Monitors](screenshots/monitor.png)
 
 ### AI Incident Analysis
 
-![AI Analysis](screenshots/ai-analysis.png)
+![AI Analysis](screenshots/ai_analysis.png)
+
 
 ## Security and Reliability
 
